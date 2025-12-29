@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Price Prediction</title>
+</head>
+<body>
+
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(120deg, #1e3c72, #2a5298);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: #fff;
+    width: 400px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+.container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2a5298;
+}
+
+.car-form .form-group {
+    margin-bottom: 15px;
+}
+
+.car-form label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.car-form select,
+.car-form input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+.car-form select:focus,
+.car-form input:focus {
+    border-color: #2a5298;
+}
+
+.car-form button {
+    width: 100%;
+    padding: 12px;
+    background: #2a5298;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.car-form button:hover {
+    background: #1e3c72;
+}
+
+.result-box {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f4f7ff;
+    text-align: center;
+}
+
+.result-box h3 {
+    color: #2a5298;
+}
+
+.result-box p {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+    </style>
+
+<div class="container">
+    <h2>🚗 Car Price Prediction</h2>
+
+    <form class="car-form" method="post">
+        <div class="form-group">
+            <label>Company</label>
+            <select required= '1' name="company" id="company" onchange="load_car_models(this.id,'car_models')">
+               {% for company in companies %}
+               <option value="{{company}}">{{company}}</option>
+               {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Model</label>
+            <select required="'1" name="car_models" id="car_models">
+                {% for models in car_models %}
+                <option value="{{models}}">{{models}}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Fuel Type</label>
+            <select required="'1" name="fuel_type">
+                {% for fuel in fuel_types %}
+                <option value="{{fuel}}">{{fuel}}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+       <div class="form-group">
+            <label>Year</label>
+            <select required="'1" name="year">
+                {% for year in years %}
+                <option value="{{year}}">{{year}}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Kilometers Driven</label>
+            <input type="number" placeholder="e.g. 45000"  name="kilo_driven">
+        </div>
+
+        <button type="submit" onclick="send_data()">Predict Price</button>
+    </form>
+
+    <!-- Prediction Output -->
+    <div class="result-box">
+        <h3>Predicted Price</h3>
+        <p id="prediction">₹ ------</p>
+    </div>
+</div>
+
+
+<script>
+    function load_car_models(company_id,car_model_id)
+    {
+        var company=document.getElementById(company_id);
+        var car_model=document.getElementById(car_model_id)
+        car_model.value="";
+        car_model.innerHTML="";
+
+        {% for company in companies %}
+            if(company.value == "{{company}}"){
+                {% for model in car_models %}
+                    {% if company in model %}
+                        var newOption=document.createElement("option");
+                        newOption.value="{{ model }}";
+                        newOption.innerHTML="{{ model}}";
+                        car_model.options.add(newOption);
+
+                    {% endif %}
+                {% endfor %}
+            }
+        {% endfor %}
+    }
+
+    function form_handler(event){
+        event.preventDefault();
+    }
+
+    function send_data(){
+        document.querySelector('form').addEventListener('submit',form_handler)
+        var fd=new FormData(document.querySelector('form'));
+        var xhr=new XMLHttpRequest();
+        xhr.open('POST','/predict',true);
+
+        document.getElementById('prediction').innerHTML='Wait! Predicting Price...';
+
+        xhr.onreadystatechange=function(){
+            if(xhr.readyState==XMLHttpRequest.DONE){
+                document.getElementById('prediction').innerHTML="₹ "+xhr.responseText;
+            }
+        }
+        xhr.onload=function(){};
+        xhr.send(fd);
+    }
+</script>
+</body>
+</html>

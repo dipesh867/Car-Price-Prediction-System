@@ -1,0 +1,18 @@
+problems with the given data:
+
+all the datas werein the form of objects.
+year contains many messy data with strings it being a numeric data.
+price contains some strings and the data constins commas.
+it constins kms in the end,strings and some nan data
+fuel type also contsins nan data 
+
+GOAL:
+
+To predict the price of car on the basis of given attributes
+
+PROCEDURE:
+
+started  with cleaning of data.
+Analysed the data and found a probem that there are some outliers in the max values and removed that for better accuracy.
+I have kept my max price for 2500000 and removed the outliers.
+ 
